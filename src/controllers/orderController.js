@@ -1,6 +1,6 @@
 const prisma = require("../utils/prisma");
-const { sendVerificationEmail, generateVerificationCode } = require("../utils/mailer");
-
+const { generateVerificationCode } = require("../utils/mailer");
+const { sendVerificationEmail } = require("../utils/resend")
 // POST /orders — customer places an order; creates it unverified and emails a code
 async function createOrder(req, res) {
   try {

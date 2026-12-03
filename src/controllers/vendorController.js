@@ -2,7 +2,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const prisma = require("../utils/prisma");
-const { sendConfirmationEmail, sendForgetPassword } = require("../utils/mailer");
+const { sendEmailForgetPassword, sendConfirmationEmail } = require("../utils/resend");
 
 const CONFIRMATION_EXPIRY_MINUTES = parseInt(process.env.CONFIRMATION_TOKEN_EXPIRY_MINUTES, 10) || 30;
 
@@ -181,7 +181,7 @@ async function forgetPassword( req, res) {
         data: { resetToken, resetTokenExpiry },
       });
       
-      await sendForgetPassword(email, changePasswordUrl);
+      await sendEmailForgetPassword (email, changePasswordUrl);
 
       return res.status(200).json({
         'message': 'We sent an email to change your password'
