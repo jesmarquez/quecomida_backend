@@ -23,26 +23,6 @@ const sendEmailTest = async () => {
   }
 }
 
-const sendEmailForgetPassword = async (email, confirmUrl) => {
-  try {
-    const { data, error } = await resend.emails.send({
-      from: process.env.RESEND_FROM,
-      to: email,
-      subject: 'Reset password at Sazona',
-      html: `Click the link below to reset your password :\n\n${confirmUrl}\n\nThis link expires in ${process.env.CONFIRMATION_TOKEN_EXPIRY_MINUTES || 30} minutes.`,
-    });
-    if (error) {
-      console.error('Resend error:', error);
-      return error;
-    }
-
-    return ({ message: 'Email sent', id: data.id });
-  } catch (error) {
-    console.error(error);
-    return error;
-  }
-}
-
 const sendConfirmationEmail = async (email, confirmUrl) => {
 
   const minutes = process.env.CONFIRMATION_TOKEN_EXPIRY_MINUTES || 30;
@@ -74,7 +54,6 @@ const sendConfirmationEmail = async (email, confirmUrl) => {
   }
 }
 
-// `<p>Click the link below to confirm your account and finish signing up:</p><p><a href="${confirmUrl}">${confirmUrl}</a></p><p>This link expires in ${process.env.CONFIRMATION_TOKEN_EXPIRY_MINUTES || 30} minutes.</p>`,
 const sendVerificationEmail = async (toEmail, code) => {
   try {
     const { data, error } = await resend.emails.send({
@@ -103,4 +82,33 @@ const sendVerificationEmail = async (toEmail, code) => {
 
 }
 
+const sendEmailForgetPassword = async (toEmail, confirmUrl) => {
+  const minutes = process.env.CONFIRMATION_TOKEN_EXPIRY_MINUTES || 30;
+
+    try {
+    const { data, error } = await resend.emails.send({
+      from: process.env.RESEND_FROM,
+      to: toEmail,
+      subject: 'Reset password in Sazona',
+      html: renderEmail({
+        heading: 'Below you have to change the password',
+        paragraphs: [
+          `Click the link below to reset your password :\n\n${confirmUrl}\n\nThis link expires in ${process.env.CONFIRMATION_TOKEN_EXPIRY_MINUTES || 30} minutes.`,
+        ],
+        button: { label: 'Reset password', url: confirmUrl },
+        footer: `This link expires in ${minutes} minutes.`,
+      })
+    });
+
+    if (error) {
+      console.error('Resend error verification email:', error);
+      return error;
+    }
+
+    return ({ message: 'Email sent', id: data.id });
+  } catch (error) {
+    console.error(error);
+    return error;
+  }
+}
 module.exports = { sendEmailTest, sendEmailForgetPassword, sendConfirmationEmail, sendVerificationEmail };
