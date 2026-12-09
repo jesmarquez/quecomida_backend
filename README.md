@@ -81,7 +81,7 @@ Forget and reset return `{ message }`.
 | POST | `/orders` | — | `{ mealPostId, customerEmail, quantity }` — creates unverified order, emails a 6-digit code |
 | POST | `/orders/:id/verify` | — | `{ code }` — confirms the order |
 | GET | `/orders/:id` | — | Order status/details lookup (for the customer status page) |
-| GET | `/orders` | vendor | This vendor's orders; optional `?status=` or `?mealPostId=` filters |
+| GET | `/orders` | vendor | This vendor's orders; optional `?status=` or `?mealPostId=` or `?isVerified=`filters |
 | PATCH | `/orders/:id/status` | vendor | `{ status: "ORDERED" \| "READY_FOR_PICKUP" \| "HANDED_OVER" }` |
 
 ## Connecting your existing frontend
