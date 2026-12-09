@@ -90,20 +90,45 @@ async function getOrderById(req, res) {
 
 // GET /orders?mealPostId=&status= — vendor views orders for their meals
 async function listVendorOrders(req, res) {
-  try {
+try {
+    const { status, mealPostId, isVerified } = req.query;
+
+    const validStatuses = ['ORDERED', 'READY_FOR_PICKUP', 'HANDED_OVER'];
+    if (status && !validStatuses.includes(status)) {
+      return res.status(400).json({ error: `status must be one of: ${validStatuses.join(', ')}` });
+    }
+    if (isVerified !== undefined && !['true', 'false', 'all'].includes(isVerified)) {
+      return res.status(400).json({ error: 'isVerified must be true, false or all' });
+    }
+
+    // Default: only verified orders. Pass ?isVerified=false for unverified ones,
+    // or ?isVerified=all for both.
+    const verifiedFilter =
+      isVerified === 'all' ? {} : { isVerified: isVerified === undefined ? true : isVerified === 'true' };
+
     const orders = await prisma.order.findMany({
       where: {
         mealPost: { vendorId: req.vendorId },
-        ...(req.query.status && { status: req.query.status }),
-        ...(req.query.mealPostId && { mealPostId: req.query.mealPostId }),
+        ...(status && { status }),
+        ...(mealPostId && { mealPostId }),
+        ...verifiedFilter,
       },
-      include: { mealPost: { select: { id: true, title: true, price: true } } },
-      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        customerEmail: true,
+        quantity: true,
+        status: true,
+        isVerified: true,
+        createdAt: true,
+        mealPost: { select: { id: true, title: true, description: true, price: true } },
+      },
+      orderBy: { createdAt: 'desc' },
     });
+
     res.json(orders);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Failed to fetch orders" });
+    res.status(500).json({ error: 'Failed to fetch orders' });
   }
 }
 
