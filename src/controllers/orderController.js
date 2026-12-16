@@ -1,6 +1,6 @@
 const prisma = require("../utils/prisma");
 const { generateVerificationCode } = require("../utils/mailer");
-const { sendVerificationEmail } = require("../utils/resend")
+const { sendVerificationEmail, sendPickupOrderEmail } = require("../utils/resend")
 // POST /orders — customer places an order; creates it unverified and emails a code
 async function createOrder(req, res) {
   try {
@@ -155,6 +155,16 @@ async function updateOrderStatus(req, res) {
       where: { id: req.params.id },
       data: { status },
     });
+
+    if (status === 'READY_FOR_PICKUP') {
+      try {
+        await sendPickupOrderEmail(order.customerEmail, order.id);
+      } catch (emailErr) {
+        // Order is still created — the customer can potentially request a resend later.
+        // Don't fail the whole request just because the email provider hiccuped.
+        console.error("Failed to send verification email:", emailErr);
+      }
+    }
 
     res.json(updated);
   } catch (err) {

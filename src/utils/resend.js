@@ -111,4 +111,35 @@ const sendEmailForgetPassword = async (toEmail, confirmUrl) => {
     return error;
   }
 }
-module.exports = { sendEmailTest, sendEmailForgetPassword, sendConfirmationEmail, sendVerificationEmail };
+
+const sendPickupOrderEmail = async (email, orderId) => {
+
+  const minutes = process.env.CONFIRMATION_TOKEN_EXPIRY_MINUTES || 30;
+  try {
+    const { data, error } = await resend.emails.send({
+      from: process.env.RESEND_FROM,
+      to: email,
+      subject: 'Order is ready to pickup',
+      html: renderEmail({
+        preheader: 'Confirm that order is ready.',
+        heading: 'You can pickup your order ',
+        paragraphs: [`Your order # ${ orderId } ready to pick up.`],
+        footer: `Thanks and enjoy it`,
+      })
+      
+      
+    });
+    
+    if (error) {
+      console.error('Resend error email ready pick up:', error);
+      return error;
+    }
+    
+    return ({ message: 'Email sent', id: data.id });
+  } catch (error) {
+    console.error(error);
+    return error;
+  }
+}
+
+module.exports = { sendEmailTest, sendEmailForgetPassword, sendConfirmationEmail, sendVerificationEmail, sendPickupOrderEmail };
