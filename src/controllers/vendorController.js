@@ -55,7 +55,7 @@ async function register(req, res) {
 // drop the pending row, and redirect to the frontend dashboard with a session token.
 async function confirmVendor(req, res) {
   const { token } = req.params;
-  const failureUrl = `${process.env.FRONTEND_URL}/signup-error`;
+  const failureUrl = `${process.env.FRONTEND_URL}/#/signup-error`;
 
   try {
     const pending = await prisma.pendingVendor.findUnique({ where: { confirmationToken: token } });
@@ -92,7 +92,7 @@ async function confirmVendor(req, res) {
       expiresIn: process.env.JWT_EXPIRES_IN || "7d",
     });
 
-    res.redirect(`${process.env.FRONTEND_URL}/#/dashboard?token=${sessionToken}`);
+    res.redirect(`${process.env.FRONTEND_URL}/#/vendor/dashboard?token=${sessionToken}`);
   } catch (err) {
     console.error(err);
     res.redirect(`${failureUrl}?reason=server_error`);
